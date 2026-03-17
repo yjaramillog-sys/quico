@@ -1,29 +1,27 @@
-from flask import Flask, Response
-import cv2
+def configuracion_electronica(Z):
+    orbitales = [
+        ("1s", 2), ("2s", 2), ("2p", 6),
+        ("3s", 2), ("3p", 6),
+        ("4s", 2), ("3d", 10), ("4p", 6),
+        ("5s", 2), ("4d", 10), ("5p", 6),
+        ("6s", 2), ("4f", 14), ("5d", 10), ("6p", 6),
+        ("7s", 2), ("5f", 14), ("6d", 10), ("7p", 6)
+    ]
 
-app = Flask(__name__)
-camera = cv2.VideoCapture(0)  # usa webcam
+    resultado = []
+    electrones = Z
 
-def generar_frames():
-    while True:
-        success, frame = camera.read()
-        if not success:
+    for orbital, capacidad in orbitales:
+        if electrones <= 0:
             break
-        else:
-            _, buffer = cv2.imencode('.jpg', frame)
-            frame_bytes = buffer.tobytes()
+        
+        usados = min(electrones, capacidad)
+        resultado.append(f"{orbital}^{usados}")
+        electrones -= usados
 
-            yield (b'--frame\r\n'
-                   b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
+    return " ".join(resultado)
 
-@app.route('/')
-def index():
-    return "<h1>Streaming activo</h1><img src='/video'>"
 
-@app.route('/video')
-def video():
-    return Response(generar_frames(),
-                    mimetype='multipart/x-mixed-replace; boundary=frame')
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+# input del usuario
+Z = int(input("Ingresa el número de protones: "))
+print("Configuración electrónica:", configuracion_electronica(Z))
